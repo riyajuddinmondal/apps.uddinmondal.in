@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hosted Apps Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0f19'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cline x1='14' y1='32' x2='50' y2='32' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M32 14a26 26 0 0 1 0 36M32 14a26 26 0 0 0 0 36' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-dark: #0b0f19;
@@ -80,18 +81,18 @@
       100% { transform: translate(35px, -25px) scale(1.08); }
     }
 
-    /* Main Glass Container */
+    /* Main Glass Container (slim width) */
     .dashboard-container {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 920px;
+      max-width: 440px;
       background: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
       border: 1px solid var(--glass-border);
       border-radius: 28px;
-      padding: 2.5rem;
+      padding: 2rem;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6),
                   inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
@@ -103,13 +104,13 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
-      margin-bottom: 2.25rem;
-      padding-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .brand h1 {
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
@@ -149,11 +150,10 @@
       50% { opacity: 0.45; }
     }
 
-    /* Apps Grid */
+    /* Apps Grid (single full-width column) */
     .apps-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: 1fr;
     }
 
     /* App Card */
@@ -167,11 +167,15 @@
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
       border-radius: 20px;
-      padding: 1.75rem;
+      padding: 1.5rem;
       transition: transform 0.25s ease, background 0.25s ease,
                   border-color 0.25s ease, box-shadow 0.25s ease;
       overflow: hidden;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .apps-grid:last-child .app-card {
+      margin-bottom: 0;
     }
 
     .app-card::before {
@@ -302,7 +306,7 @@
     </header>
 
     <section class="apps-grid">
-      <!-- Direct Browser Email Sender Card -->
+      <!-- Direct Browser Gmail Sender Card -->
       <a href="https://apps.uddinmondal.in/gmail" class="app-card">
         <div>
           <div class="card-top">
@@ -327,7 +331,7 @@
         </div>
       </a>
     </section>
-    
+
     <section class="apps-grid">
       <!-- Direct Browser Email Sender Card -->
       <a href="https://apps.uddinmondal.in/email" class="app-card">
