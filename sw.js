@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocket-status-v1';
+const CACHE_NAME = 'pocket-status-v6';
 const ASSETS = [
   './pocket-status.html',
   './manifest.json',

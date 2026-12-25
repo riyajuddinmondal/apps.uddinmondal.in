@@ -1853,7 +1853,7 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16" />
             </svg>
-            <span>Export Encrypted JSON</span>
+            <span>JSON</span>
           </button>
 
           <label class="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs transition cursor-pointer active:scale-[0.98]">
@@ -7733,37 +7733,14 @@ function doPost(e) {
       };
 
       const exportJSON = () => {
-        openVaultPassModal({
-          title: 'Export Encrypted JSON',
-          desc: 'Set a passphrase to encrypt your backup file (or tap Plain JSON for an unencrypted backup).',
-          submitLabel: 'Encrypt & Export',
-          allowPlain: true,
-          onPassphrase: async (pass) => {
-            try {
-              const encrypted = await encryptVaultPayload(buildBackupPayload(), pass);
-              downloadBlob(
-                new Blob([JSON.stringify(encrypted, null, 2)], { type: 'application/json' }),
-                'pocket-status-encrypted-backup.json'
-              );
-              state.store.syncConfig.lastOfflineBackupAt = new Date().toISOString();
-              saveStore(false);
-              renderSyncUI();
-              showToast('Encrypted JSON exported', 'success');
-            } catch (err) {
-              showToast('Encryption failed', 'error');
-            }
-          },
-          onPlain: () => {
-            downloadBlob(
-              new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' }),
-              BACKUP_FILENAME
-            );
-            state.store.syncConfig.lastOfflineBackupAt = new Date().toISOString();
-            saveStore(false);
-            renderSyncUI();
-            showToast('JSON backup downloaded', 'success');
-          },
-        });
+        downloadBlob(
+          new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' }),
+          BACKUP_FILENAME
+        );
+        state.store.syncConfig.lastOfflineBackupAt = new Date().toISOString();
+        saveStore(false);
+        renderSyncUI();
+        showToast('JSON backup downloaded', 'success');
       };
 
       const importJSON = (file) => {
@@ -7771,23 +7748,6 @@ function doPost(e) {
         reader.onload = (e) => {
           try {
             const parsed = JSON.parse(e.target.result);
-            if (parsed && parsed.pocketStatusEncrypted) {
-              openVaultPassModal({
-                title: 'Decrypt Backup JSON',
-                desc: 'This backup is encrypted. Enter your passphrase to restore it.',
-                submitLabel: 'Decrypt & Import',
-                allowPlain: false,
-                onPassphrase: async (pass) => {
-                  try {
-                    const decrypted = await decryptVaultPayload(parsed, pass);
-                    applyRestoredBackupObject(decrypted, 'encrypted backup');
-                  } catch (err) {
-                    showToast('Wrong passphrase or invalid file', 'error');
-                  }
-                },
-              });
-              return;
-            }
             applyRestoredBackupObject(parsed, 'backup file');
           } catch (err) {
             showToast('Invalid JSON backup file', 'error');
