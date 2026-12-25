@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <link
+  rel="icon"
+  type="image/svg+xml"
+  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%232563eb'/%3E%3Cg transform='translate(8,8)' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'/%3E%3C/g%3E%3C/svg%3E">
+  <title>Direct Browser Email Sender</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f7f8fa;
+      --field: #ffffff;
+      --border: #dcdfe4;
+      --border-strong: #c4c9d1;
+      --text: #1f2430;
+      --muted: #667085;
+      --placeholder: #9aa1ad;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-ring: rgba(37, 99, 235, 0.18);
+      --ok: #15803d;   --ok-bg: #f0f9f3;   --ok-bd: #b7e2c4;
+      --bad: #b42318;  --bad-bg: #fdf1f0;  --bad-bd: #f3c5c1;
+      --warn: #a15c07; --warn-bg: #fdf6e7; --warn-bd: #f0d9a8;
+      --toast-bg: #1f2430;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14161a;
+        --surface: #1c1f25;
+        --surface-2: #171a1f;
+        --field: #14161a;
+        --border: #2d323b;
+        --border-strong: #3d434e;
+        --text: #e6e8ec;
+        --muted: #9aa1ad;
+        --placeholder: #6b7280;
+        --accent: #3a76e4;
+        --accent-hover: #5088ee;
+        --accent-ring: rgba(80, 136, 238, 0.28);
+        --ok: #5fd08a;   --ok-bg: #16241c;   --ok-bd: #254a33;
+        --bad: #ff8a80;  --bad-bg: #2a1a19;  --bad-bd: #573130;
+        --warn: #e8b45c; --warn-bg: #2a2316; --warn-bd: #54431f;
+        --toast-bg: #2b303a;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Helpers used by the script */
+    .hidden { display: none !important; }
+    .font-mono, .mono { font-family: var(--mono); }
+    .opacity-25 { opacity: .25; }
+    .opacity-75 { opacity: .75; }
+    .opacity-90 { opacity: .9; }
+    .rotate-180 { transform: rotate(180deg); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 50% { opacity: .35; } }
+    .animate-spin { animation: spin 1s linear infinite; }
+    .animate-pulse { animation: pulse 1.4s ease-in-out infinite; }
+
+    svg.ic { width: 18px; height: 18px; flex: none; }
+    svg.ic.lg { width: 20px; height: 20px; }
+
+    /* Layout */
+    .wrap {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-header .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.25; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ok);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-bd);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+
+    main {
+      flex: 1;
+      padding-top: 20px;
+      padding-bottom: 8px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .card-body { padding: 16px; display: grid; gap: 24px; }
+
+    /* Form */
+    .section { display: grid; gap: 16px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 2px 8px;
+    }
+    .section-title { margin: 0; font-size: 15px; font-weight: 600; }
+    .hint { font-size: 13px; color: var(--muted); }
+    .hint code { font-family: var(--mono); font-size: 12.5px; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 0; }
+
+    label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+    .req { color: var(--bad); }
+    .field-help { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+
+    .two-col, .domain-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .two-col > div, .domain-row > div { min-width: 0; }
+
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--field);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 9px 12px;
+      min-height: 42px;
+      transition: border-color .12s, box-shadow .12s;
+    }
+    input.mono, textarea.mono { font-family: var(--mono); font-size: 14.5px; }
+    input::placeholder, textarea::placeholder { color: var(--placeholder); }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+    }
+
+    .input-wrap { position: relative; }
+    .input-wrap input { padding-right: 46px; }
+    .eye {
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 44px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 0 6px 6px 0;
+    }
+    .eye:hover { color: var(--text); }
+
+    .body-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .body-head label { margin: 0; }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--field);
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      padding: 5px 12px;
+      min-height: 30px;
+      cursor: pointer;
+    }
+    .seg button + button { border-left: 1px solid var(--border-strong); }
+    .seg button:hover { color: var(--text); }
+    .seg button.active { background: var(--accent); color: #fff; }
+
+    .actions { display: flex; justify-content: flex-end; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .12s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .seg button:focus-visible { outline-offset: -2px; }
+
+    /* Diagnostics panel */
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .panel-title h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .panel-tools { display: flex; align-items: center; gap: 8px; }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .dot.s-idle { background: #9aa1ad; }
+    .dot.s-ok   { background: var(--ok); }
+    .dot.s-bad  { background: var(--bad); }
+    .dot.s-warn { background: var(--warn); }
+
+    .link-btn {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      padding: 6px 10px;
+      min-height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .link-btn:hover { color: var(--text); background: var(--surface-2); }
+
+    .http-badge {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+    .http-badge.ok  { color: var(--ok);  background: var(--ok-bg);  border-color: var(--ok-bd); }
+    .http-badge.bad { color: var(--bad); background: var(--bad-bg); border-color: var(--bad-bd); }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .status.s-ok   { background: var(--ok-bg); }
+    .status.s-bad  { background: var(--bad-bg); }
+    .status.s-warn { background: var(--warn-bg); }
+
+    .status-icon {
+      width: 40px; height: 40px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .status-icon.s-ok   { color: var(--ok);   border-color: var(--ok-bd); }
+    .status-icon.s-bad  { color: var(--bad);  border-color: var(--bad-bd); }
+    .status-icon.s-warn { color: var(--warn); border-color: var(--warn-bd); }
+
+    .status-main { min-width: 0; flex: 1; }
+    .status-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .status-headline { margin: 0; font-size: 14.5px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+    .status-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+
+    .code-tag {
+      flex: none;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .code-tag.s-ok   { color: var(--ok);   background: var(--ok-bg);   border-color: var(--ok-bd); }
+    .code-tag.s-bad  { color: var(--bad);  background: var(--bad-bg);  border-color: var(--bad-bd); }
+    .code-tag.s-warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-bd); }
+
+    .log-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      min-height: 46px;
+      border: 0;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .log-toggle:hover { background: var(--surface-2); }
+    .log-toggle .left, .log-toggle .right { display: flex; align-items: center; gap: 8px; }
+    .log-toggle .right { color: var(--muted); font-size: 13px; gap: 4px; }
+    .log-toggle .left svg { color: var(--muted); }
+    .chev { transition: transform .2s; }
+
+    .log-drawer { background: var(--surface-2); border-top: 1px solid var(--border); }
+    .log {
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      min-height: 140px;
+      max-height: 320px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 16px; right: 16px; bottom: 16px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--toast-bg);
+      color: #fff;
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+    }
+    .toast svg { color: #5fd08a; }
+
+    /* Footer */
+    footer { margin-top: 24px; border-top: 1px solid var(--border); background: var(--surface); }
+    footer .wrap { padding-top: 16px; padding-bottom: 16px; font-size: 13px; color: var(--muted); }
+
+    /* Tablet and up */
+    @media (min-width: 640px) {
+      .wrap { padding-left: 24px; padding-right: 24px; }
+      main { padding-top: 28px; }
+      .card-body { padding: 24px; }
+      .two-col { grid-template-columns: 1fr 1fr; }
+      .domain-row { grid-template-columns: 2fr 1fr; }
+      input, select, textarea { font-size: 15px; }
+      input.mono, textarea.mono { font-size: 14px; }
+      .btn-primary { width: auto; min-width: 160px; }
+      .toast { left: auto; right: 20px; bottom: 20px; max-width: 360px; }
+    }
+
+    /* Desktop: form on the left, diagnostics on the right */
+    @media (min-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand">
+        <div class="brand-mark">
+          <!-- Mail Icon -->
+          <svg class="ic lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <h1>Direct Browser Email Sender</h1>
+      </div>
+      <span class="pill"><i></i>API Key: Session-Only</span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="wrap">
+
+    <!-- Toast / Notification Banner -->
+    <div id="toastBanner" class="toast hidden">
+      <svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">Copied to clipboard!</span>
+    </div>
+
+    <!-- Layout: Form + Combined Diagnostics & Log -->
+    <div class="layout">
+
+      <!-- Left Column: Email Form -->
+      <section class="card">
+        <form id="mailgunForm" class="card-body" novalidate>
+
+          <!-- Section: Mailgun Credentials -->
+          <div class="section">
+            <div class="section-head">
+              <h2 class="section-title">API Configuration</h2>
+              <span class="hint">Basic Auth (<code>api:key</code>)</span>
+            </div>
+
+            <!-- API Key -->
+            <div>
+              <label for="apiKey">
+                Mailgun API Key <span class="req">*</span>
+              </label>
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="apiKey"
+                  class="mono"
+                  placeholder="key-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                />
+                <button
+                  type="button"
+                  id="toggleApiKey"
+                  class="eye"
+                  aria-label="Show or hide API key"
+                >
+                  <!-- Eye Icon -->
+                  <svg id="eyeOpenIcon" class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <!-- Eye Off Icon -->
+                  <svg id="eyeClosedIcon" class="ic hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  </svg>
+                </button>
+              </div>
+              <p class="field-help">Kept in memory only for this session. Not persisted to localStorage.</p>
+            </div>
+
+            <!-- Domain & Region -->
+            <div class="domain-row">
+              <div>
+                <label for="domain">
+                  Mailgun Domain <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="domain"
+                  class="mono"
+                  placeholder="mg.yourdomain.com"
+                  spellcheck="false"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="region">
+                  Region
+                </label>
+                <select id="region">
+                  <option value="us">US (api.mailgun.net)</option>
+                  <option value="eu">EU (api.eu.mailgun.net)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <hr />
+
+          <!-- Section: Email Message -->
+          <div class="section">
+            <h2 class="section-title">Message Details</h2>
+
+            <div class="two-col">
+              <!-- From Email -->
+              <div>
+                <label for="fromEmail">
+                  From Email <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="fromEmail"
+                  placeholder="Sender <sender@mg.yourdomain.com>"
+                  required
+                />
+              </div>
+
+              <!-- To Email -->
+              <div>
+                <label for="toEmail">
+                  To Email(s) <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="toEmail"
+                  placeholder="alice@example.com, bob@example.com"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Subject -->
+            <div>
+              <label for="subject">
+                Subject <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                id="subject"
+                placeholder="Hello from Mailgun API!"
+                required
+              />
+            </div>
+
+            <!-- Body with Plain Text / HTML Toggle -->
+            <div>
+              <div class="body-head">
+                <label for="bodyContent">
+                  Email Body <span class="req">*</span>
+                </label>
+                <div class="seg" role="group" aria-label="Body format">
+                  <button type="button" id="modeTextBtn" class="active">Plain Text</button>
+                  <button type="button" id="modeHtmlBtn">HTML</button>
+                </div>
+              </div>
+              <textarea
+                id="bodyContent"
+                rows="6"
+                placeholder="Write your plain text message here..."
+                required
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="actions">
+            <button type="submit" id="sendBtn" class="btn-primary">
+              <svg id="sendIcon" class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              <svg id="spinnerIcon" class="ic animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+              </svg>
+              <span id="sendBtnText">Send Email</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Combined Status, Error Code Symbol, Collapsible Log -->
+      <aside>
+        <div class="card">
+
+          <!-- Panel Header -->
+          <div class="panel-head">
+            <div class="panel-title">
+              <span id="statusDot" class="dot s-idle"></span>
+              <h2>Diagnostics &amp; Log</h2>
+            </div>
+            <div class="panel-tools">
+              <span id="httpStatusBadge" class="http-badge hidden"></span>
+              <button type="button" id="clearLogBtn" class="link-btn">Clear</button>
+            </div>
+          </div>
+
+          <!-- General Error Code / Status Symbol UI Element -->
+          <div id="statusSymbolCard" class="status s-idle">
+            <!-- Symbol Container -->
+            <div id="symbolIconWrapper" class="status-icon s-idle">
+              <!-- Idle / Terminal Symbol (default) -->
+              <svg id="symbolSvg" class="ic lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <!-- Status Copy & Error Code Tag -->
+            <div class="status-main">
+              <div class="status-top">
+                <p id="statusHeadline" class="status-headline">System Ready</p>
+                <span id="errorCodeTag" class="code-tag s-idle">IDLE</span>
+              </div>
+              <p id="statusSubtext" class="status-sub">Awaiting request. No errors detected.</p>
+            </div>
+          </div>
+
+          <!-- Collapsible Raw Response Log Toggle -->
+          <button
+            type="button"
+            id="toggleLogBtn"
+            class="log-toggle"
+            aria-expanded="false"
+            aria-controls="logDrawer"
+          >
+            <span class="left">
+              <svg class="ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              Raw Response Log
+            </span>
+            <span class="right">
+              <span id="toggleLogLabel">Expand</span>
+              <svg id="logChevron" class="ic chev" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </button>
+
+          <!-- Collapsible Log Body -->
+          <div id="logDrawer" class="log-drawer hidden">
+            <div id="responseLog" class="log">Ready. Fill in your Mailgun credentials and message details, then click "Send Email".</div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Credentials are never stored or transmitted to third parties
+    </div>
+  </footer>
+
+  <!-- Application Script -->
+  <script>
+    (function () {
+      // State
+      let bodyMode = 'text'; // 'text' | 'html'
+      let isLogOpen = false;
+      let toastTimer = null;
+
+      // DOM References
+      const form = document.getElementById('mailgunForm');
+      const apiKeyInput = document.getElementById('apiKey');
+      const toggleApiKeyBtn = document.getElementById('toggleApiKey');
+      const eyeOpenIcon = document.getElementById('eyeOpenIcon');
+      const eyeClosedIcon = document.getElementById('eyeClosedIcon');
+      const domainInput = document.getElementById('domain');
+      const regionSelect = document.getElementById('region');
+      const fromEmailInput = document.getElementById('fromEmail');
+      const toEmailInput = document.getElementById('toEmail');
+      const subjectInput = document.getElementById('subject');
+      const bodyContentInput = document.getElementById('bodyContent');
+      const modeTextBtn = document.getElementById('modeTextBtn');
+      const modeHtmlBtn = document.getElementById('modeHtmlBtn');
+      const sendBtn = document.getElementById('sendBtn');
+      const sendIcon = document.getElementById('sendIcon');
+      const spinnerIcon = document.getElementById('spinnerIcon');
+      const sendBtnText = document.getElementById('sendBtnText');
+      const clearLogBtn = document.getElementById('clearLogBtn');
+      const responseLog = document.getElementById('responseLog');
+      const statusDot = document.getElementById('statusDot');
+      const httpStatusBadge = document.getElementById('httpStatusBadge');
+      const toastBanner = document.getElementById('toastBanner');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // Collapsible Log & Status Symbol References
+      const toggleLogBtn = document.getElementById('toggleLogBtn');
+      const toggleLogLabel = document.getElementById('toggleLogLabel');
+      const logChevron = document.getElementById('logChevron');
+      const logDrawer = document.getElementById('logDrawer');
+      const statusSymbolCard = document.getElementById('statusSymbolCard');
+      const symbolIconWrapper = document.getElementById('symbolIconWrapper');
+      const symbolSvg = document.getElementById('symbolSvg');
+      const statusHeadline = document.getElementById('statusHeadline');
+      const statusSubtext = document.getElementById('statusSubtext');
+      const errorCodeTag = document.getElementById('errorCodeTag');
+
+      // SVG icon paths for the general error code symbol UI element
+      const ICONS = {
+        idle: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />',
+        loading: '<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>',
+        success: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />',
+        error: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />',
+      };
+
+      // Toggle collapsible log drawer
+      function setLogOpen(open) {
+        isLogOpen = open;
+        logDrawer.classList.toggle('hidden', !open);
+        toggleLogBtn.setAttribute('aria-expanded', String(open));
+        toggleLogLabel.textContent = open ? 'Collapse' : 'Expand';
+        logChevron.classList.toggle('rotate-180', open);
+      }
+
+      toggleLogBtn.addEventListener('click', () => setLogOpen(!isLogOpen));
+
+      // Show non-blocking toast message
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 2800);
+      }
+
+      // Compute direct Mailgun endpoint
+      function getMailgunEndpoint() {
+        const domain = (domainInput.value.trim() || 'YOUR_DOMAIN_NAME');
+        const host = regionSelect.value === 'eu' ? 'api.eu.mailgun.net' : 'api.mailgun.net';
+        return `https://${host}/v3/${encodeURIComponent(domain)}/messages`;
+      }
+
+      // Toggle API key visibility
+      toggleApiKeyBtn.addEventListener('click', () => {
+        const isPassword = apiKeyInput.type === 'password';
+        apiKeyInput.type = isPassword ? 'text' : 'password';
+        eyeOpenIcon.classList.toggle('hidden', isPassword);
+        eyeClosedIcon.classList.toggle('hidden', !isPassword);
+      });
+
+      // Toggle Plain Text / HTML mode
+      function setBodyMode(mode) {
+        bodyMode = mode;
+
+        if (mode === 'text') {
+          modeTextBtn.classList.add('active');
+          modeHtmlBtn.classList.remove('active');
+          bodyContentInput.placeholder = 'Write your plain text message here...';
+          bodyContentInput.classList.remove('font-mono');
+        } else {
+          modeHtmlBtn.classList.add('active');
+          modeTextBtn.classList.remove('active');
+          bodyContentInput.placeholder = '<h1>Hello!</h1>\n<p>This is an <strong>HTML</strong> email sent via Mailgun.</p>';
+          bodyContentInput.classList.add('font-mono');
+        }
+      }
+
+      modeTextBtn.addEventListener('click', () => setBodyMode('text'));
+      modeHtmlBtn.addEventListener('click', () => setBodyMode('html'));
+
+      // Update Log & General Error Code Symbol UI helper
+      function setLog(content, state = 'idle', statusCode = null, summary = null, codeLabel = null) {
+        responseLog.textContent = content;
+
+        // Reset status dot
+        statusDot.className = 'dot ';
+        if (state === 'success') statusDot.className += 's-ok';
+        else if (state === 'error') statusDot.className += 's-bad';
+        else if (state === 'loading') statusDot.className += 's-warn animate-pulse';
+        else statusDot.className += 's-idle';
+
+        // Update Error Code Symbol UI Element
+        symbolSvg.classList.remove('animate-spin');
+        if (state === 'success') {
+          statusSymbolCard.className = 'status s-ok';
+          symbolIconWrapper.className = 'status-icon s-ok';
+          symbolSvg.innerHTML = ICONS.success;
+          statusHeadline.textContent = summary?.title || 'Request Accepted';
+          statusSubtext.textContent = summary?.subtitle || 'Email accepted by Mailgun API.';
+          errorCodeTag.textContent = codeLabel || (statusCode ? `HTTP ${statusCode}` : 'OK');
+          errorCodeTag.className = 'code-tag s-ok';
+        } else if (state === 'error') {
+          statusSymbolCard.className = 'status s-bad';
+          symbolIconWrapper.className = 'status-icon s-bad';
+          symbolSvg.innerHTML = ICONS.error;
+          statusHeadline.textContent = summary?.title || 'Error Detected';
+          statusSubtext.textContent = summary?.subtitle || 'Expand the log below for full details.';
+          errorCodeTag.textContent = codeLabel || (statusCode ? `ERR ${statusCode}` : 'ERR');
+          errorCodeTag.className = 'code-tag s-bad';
+        } else if (state === 'loading') {
+          statusSymbolCard.className = 'status s-warn';
+          symbolIconWrapper.className = 'status-icon s-warn';
+          symbolSvg.innerHTML = ICONS.loading;
+          symbolSvg.classList.add('animate-spin');
+          statusHeadline.textContent = summary?.title || 'Sending Request...';
+          statusSubtext.textContent = summary?.subtitle || 'Waiting for Mailgun API response.';
+          errorCodeTag.textContent = 'PENDING';
+          errorCodeTag.className = 'code-tag s-warn';
+        } else {
+          statusSymbolCard.className = 'status s-idle';
+          symbolIconWrapper.className = 'status-icon s-idle';
+          symbolSvg.innerHTML = ICONS.idle;
+          statusHeadline.textContent = summary?.title || 'System Ready';
+          statusSubtext.textContent = summary?.subtitle || 'Awaiting request. No errors detected.';
+          errorCodeTag.textContent = 'IDLE';
+          errorCodeTag.className = 'code-tag s-idle';
+        }
+
+        // Reset header status badge
+        if (statusCode !== null) {
+          httpStatusBadge.classList.remove('hidden');
+          httpStatusBadge.textContent = `HTTP ${statusCode}`;
+          if (statusCode >= 200 && statusCode < 300) {
+            httpStatusBadge.className = 'http-badge ok';
+          } else {
+            httpStatusBadge.className = 'http-badge bad';
+          }
+        } else {
+          httpStatusBadge.classList.add('hidden');
+        }
+      }
+
+      // Clear log button
+      clearLogBtn.addEventListener('click', () => {
+        setLog('Log cleared. Ready for next request.', 'idle', null, {
+          title: 'Log Cleared',
+          subtitle: 'Ready for next request.',
+        });
+      });
+
+      // Parse comma-separated recipient emails
+      function getRecipients() {
+        return toEmailInput.value
+          .split(',')
+          .map(email => email.trim())
+          .filter(Boolean);
+      }
+
+      // Set loading state for Send button
+      function setLoading(isLoading) {
+        sendBtn.disabled = isLoading;
+        sendIcon.classList.toggle('hidden', isLoading);
+        spinnerIcon.classList.toggle('hidden', !isLoading);
+        sendBtnText.textContent = isLoading ? 'Sending...' : 'Send Email';
+      }
+
+      // Handle form submission
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const apiKey = apiKeyInput.value.trim();
+        const domain = domainInput.value.trim();
+        const from = fromEmailInput.value.trim();
+        const recipients = getRecipients();
+        const subject = subjectInput.value.trim();
+        const body = bodyContentInput.value;
+
+        // Basic validation
+        if (!apiKey || !domain || !from || recipients.length === 0 || !subject || !body) {
+          setLog(
+            'Validation Error: Please fill in all required fields (API Key, Domain, From, at least one To email, Subject, and Body).',
+            'error',
+            null,
+            {
+              title: 'Validation Error',
+              subtitle: 'One or more required fields are missing.',
+            },
+            'VAL_ERR'
+          );
+          setLogOpen(true);
+          return;
+        }
+
+        const endpoint = getMailgunEndpoint();
+        const formData = new FormData();
+        formData.append('from', from);
+        recipients.forEach(email => formData.append('to', email));
+        formData.append('subject', subject);
+        formData.append(bodyMode, body);
+
+        const timestamp = new Date().toISOString();
+        setLoading(true);
+        setLog(
+          `[${timestamp}] Sending POST request...\nEndpoint: ${endpoint}\nRecipients: ${recipients.join(', ')}\nFormat: ${bodyMode.toUpperCase()}`,
+          'loading',
+          null
+        );
+
+        try {
+          const authHeader = 'Basic ' + btoa(`api:${apiKey}`);
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Authorization': authHeader,
+            },
+            body: formData,
+          });
+
+          const rawText = await response.text();
+          let formattedBody = rawText;
+          try {
+            const json = JSON.parse(rawText);
+            formattedBody = JSON.stringify(json, null, 2);
+          } catch (_) {
+            // Keep raw text if response is not JSON
+          }
+
+          if (response.ok) {
+            setLog(
+              `[${timestamp}] Email accepted by Mailgun!\nEndpoint: ${endpoint}\n\nResponse:\n${formattedBody}`,
+              'success',
+              response.status,
+              {
+                title: 'Email Accepted',
+                subtitle: `Queued for ${recipients.length} recipient${recipients.length > 1 ? 's' : ''}.`,
+              },
+              `OK ${response.status}`
+            );
+            showToast('Email sent successfully!');
+          } else {
+            setLog(
+              `[${timestamp}] Mailgun returned an error.\nEndpoint: ${endpoint}\n\nResponse:\n${formattedBody}`,
+              'error',
+              response.status,
+              {
+                title: 'API Request Error',
+                subtitle: `Mailgun responded with status ${response.status}.`,
+              },
+              `ERR ${response.status}`
+            );
+            setLogOpen(true);
+          }
+        } catch (err) {
+          setLog(
+            `[${timestamp}] Request failed before receiving a response.\n\n` +
+            `Error: ${err.name || 'Error'} — ${err.message}\n\n` +
+            `Why did this happen?\n` +
+            `• Browsers block direct requests to the Mailgun API due to CORS restrictions.\n` +
+            `• For secure, reliable sending, call the Mailgun API from a server-side backend rather than directly from a browser.`,
+            'error',
+            null,
+            {
+              title: 'Network / CORS Error',
+              subtitle: err.message || 'Blocked before reaching Mailgun.',
+            },
+            'NET_ERR'
+          );
+          setLogOpen(true);
+        } finally {
+          setLoading(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
