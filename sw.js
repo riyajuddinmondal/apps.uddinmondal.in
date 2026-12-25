@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocket-status-v1';
+const CACHE_NAME = 'pocket-status-v4';
 const ASSETS = [
   './pocket-status.html',
   './manifest.json',
@@ -27,7 +27,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Only cache GET requests; skip Google OAuth / Drive API calls
   if (
     event.request.method !== 'GET' ||
     event.request.url.includes('accounts.google.com') ||
@@ -36,6 +35,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-first for HTML pages so updates load immediately when online
+  if (event.request.mode === 'navigate' || event.request.url.endsWith('.html')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for icons and scripts
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((response) => {
