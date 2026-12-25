@@ -8066,13 +8066,7 @@ function doPost(e) {
       const bindEvents = () => {
         document.addEventListener('keydown', (e) => {
           if (state.pinFlow.active) {
-            if (/^[0-9]$/.test(e.key)) {
-              e.preventDefault();
-              handlePinDigit(e.key);
-            } else if (e.key === 'Backspace') {
-              e.preventDefault();
-              handlePinBackspace();
-            } else if (e.key === 'Escape' && state.pinFlow.mode !== 'unlock') {
+            if (e.key === 'Escape' && state.pinFlow.mode !== 'unlock') {
               closePinOverlay();
             }
             return;
@@ -10300,13 +10294,22 @@ function doPost(e) {
           }
         });
 
+        window.addEventListener('pagehide', () => {
+          if (state.store.security.enabled && state.store.security.credentialId && !isWebAuthnPromptOpen) {
+            pendingResumeUnlock = true;
+            const overlay = document.getElementById('pinLockOverlay');
+            if (overlay) overlay.classList.remove('hidden');
+          }
+        });
+
         window.addEventListener('pageshow', (e) => {
           if (
-            e.persisted &&
+            (e.persisted || pendingResumeUnlock) &&
             state.store.security.enabled &&
             state.store.security.credentialId &&
             !isWebAuthnPromptOpen
           ) {
+            pendingResumeUnlock = false;
             openPinOverlay('unlock');
           }
         });
