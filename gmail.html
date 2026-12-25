@@ -168,9 +168,6 @@
     .req { color: var(--bad); }
     .field-help { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
 
-    .two-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .two-col > div { min-width: 0; }
-
     input, select, textarea {
       width: 100%;
       font: inherit;
@@ -285,12 +282,9 @@
 
     /* OAuth token status bar inside form */
     .token-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 12px;
+      display: grid;
+      gap: 10px;
+      padding: 12px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -301,7 +295,63 @@
       background: var(--ok-bg);
       color: var(--ok);
     }
+    .token-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .token-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .token-preview {
+      display: grid;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--ok-bd);
+    }
+    .token-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .token-preview-head label {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ok);
+    }
+    .token-preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--ok-bd);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--surface-2); }
+    .token-output {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--field);
+      border: 1px solid var(--ok-bd);
+      border-radius: 6px;
+      padding: 8px 10px;
+      min-height: 38px;
+    }
 
     /* Diagnostics panel */
     .panel-head {
@@ -454,7 +504,6 @@
       .wrap { padding-left: 24px; padding-right: 24px; }
       main { padding-top: 28px; }
       .card-body { padding: 24px; }
-      .two-col { grid-template-columns: 1fr 1fr; }
       input, select, textarea { font-size: 15px; }
       input.mono, textarea.mono { font-size: 14px; }
       .btn-primary { width: auto; min-width: 160px; }
@@ -604,10 +653,31 @@
               </div>
 
               <div class="token-bar" id="tokenStatusBar">
-                <span class="token-info" id="tokenStatusText">No active access token cached yet.</span>
-                <button type="button" id="refreshAccessBtn" class="btn-secondary">
-                  Refresh Access Token
-                </button>
+                <div class="token-bar-top">
+                  <span class="token-info" id="tokenStatusText">No active access token cached yet.</span>
+                  <button type="button" id="refreshAccessBtn" class="btn-secondary">
+                    Refresh Access Token
+                  </button>
+                </div>
+
+                <!-- Generated Access Token Viewer -->
+                <div id="tokenPreviewWrap" class="token-preview hidden">
+                  <div class="token-preview-head">
+                    <label for="generatedAccessToken">Generated Access Token</label>
+                    <div class="token-preview-actions">
+                      <button type="button" id="toggleGeneratedTokenBtn" class="mini-btn">Show</button>
+                      <button type="button" id="copyGeneratedTokenBtn" class="mini-btn">Copy</button>
+                    </div>
+                  </div>
+                  <input
+                    type="password"
+                    id="generatedAccessToken"
+                    class="token-output"
+                    readonly
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
               </div>
             </div>
 
@@ -652,52 +722,17 @@
           <div class="section">
             <h2 class="section-title">Message Details</h2>
 
-            <div class="two-col">
-              <!-- From Email -->
-              <div>
-                <label for="fromEmail">
-                  From Email <span class="hint">(optional)</span>
-                </label>
-                <input
-                  type="text"
-                  id="fromEmail"
-                  placeholder="Your Name <you@gmail.com>"
-                />
-              </div>
-
-              <!-- To Email -->
-              <div>
-                <label for="toEmail">
-                  To Email(s) <span class="req">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="toEmail"
-                  placeholder="alice@example.com, bob@example.com"
-                  required
-                />
-              </div>
-            </div>
-
-            <!-- CC & BCC -->
-            <div class="two-col">
-              <div>
-                <label for="ccEmail">CC <span class="hint">(optional)</span></label>
-                <input
-                  type="text"
-                  id="ccEmail"
-                  placeholder="cc@example.com"
-                />
-              </div>
-
-              <div>
-                <label for="bccEmail">BCC <span class="hint">(optional)</span></label>
-                <input
-                  type="text"
-                  id="bccEmail"
-                  placeholder="bcc@example.com"
-                />
-              </div>
+            <!-- To Email -->
+            <div>
+              <label for="toEmail">
+                To Email(s) <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                id="toEmail"
+                placeholder="alice@example.com, bob@example.com"
+                required
+              />
             </div>
 
             <!-- Subject -->
@@ -847,11 +882,12 @@
       const refreshAccessBtn = document.getElementById('refreshAccessBtn');
       const tokenStatusBar = document.getElementById('tokenStatusBar');
       const tokenStatusText = document.getElementById('tokenStatusText');
+      const tokenPreviewWrap = document.getElementById('tokenPreviewWrap');
+      const generatedAccessTokenInput = document.getElementById('generatedAccessToken');
+      const toggleGeneratedTokenBtn = document.getElementById('toggleGeneratedTokenBtn');
+      const copyGeneratedTokenBtn = document.getElementById('copyGeneratedTokenBtn');
 
-      const fromEmailInput = document.getElementById('fromEmail');
       const toEmailInput = document.getElementById('toEmail');
-      const ccEmailInput = document.getElementById('ccEmail');
-      const bccEmailInput = document.getElementById('bccEmail');
       const subjectInput = document.getElementById('subject');
       const bodyContentInput = document.getElementById('bodyContent');
       const modeTextBtn = document.getElementById('modeTextBtn');
@@ -917,6 +953,29 @@
         });
       });
 
+      // Toggle visibility of generated access token
+      toggleGeneratedTokenBtn.addEventListener('click', () => {
+        const isPassword = generatedAccessTokenInput.type === 'password';
+        generatedAccessTokenInput.type = isPassword ? 'text' : 'password';
+        toggleGeneratedTokenBtn.textContent = isPassword ? 'Hide' : 'Show';
+      });
+
+      // Copy generated access token
+      copyGeneratedTokenBtn.addEventListener('click', async () => {
+        const token = generatedAccessTokenInput.value;
+        if (!token) return;
+        try {
+          await navigator.clipboard.writeText(token);
+          showToast('Access token copied to clipboard!');
+        } catch (_) {
+          generatedAccessTokenInput.type = 'text';
+          toggleGeneratedTokenBtn.textContent = 'Hide';
+          generatedAccessTokenInput.select();
+          document.execCommand('copy');
+          showToast('Access token copied!');
+        }
+      });
+
       // Toggle OAuth mode
       function setAuthMode(mode) {
         authMode = mode;
@@ -961,6 +1020,10 @@
           cachedTokenExpiry = 0;
           tokenStatusBar.classList.remove('ok');
           tokenStatusText.textContent = 'Credentials changed — access token will refresh on send.';
+          tokenPreviewWrap.classList.add('hidden');
+          generatedAccessTokenInput.value = '';
+          generatedAccessTokenInput.type = 'password';
+          toggleGeneratedTokenBtn.textContent = 'Show';
         });
       });
 
@@ -1044,7 +1107,6 @@
       }
 
       function encodeMimeHeader(value) {
-        // Encode non-ASCII subjects cleanly using RFC 2047 UTF-8 Base64
         if (/^[\x20-\x7E]*$/.test(value)) return value;
         const bytes = new TextEncoder().encode(value);
         let binary = '';
@@ -1054,20 +1116,16 @@
         return `=?UTF-8?B?${btoa(binary)}?=`;
       }
 
-      function buildRawMimeMessage({ from, to, cc, bcc, subject, body, isHtml }) {
-        const headers = [];
-        if (from) headers.push(`From: ${from}`);
-        headers.push(`To: ${to.join(', ')}`);
-        if (cc.length > 0) headers.push(`Cc: ${cc.join(', ')}`);
-        if (bcc.length > 0) headers.push(`Bcc: ${bcc.join(', ')}`);
-        headers.push(`Subject: ${encodeMimeHeader(subject)}`);
-        headers.push('MIME-Version: 1.0');
-        headers.push(
+      function buildRawMimeMessage({ to, subject, body, isHtml }) {
+        const headers = [
+          `To: ${to.join(', ')}`,
+          `Subject: ${encodeMimeHeader(subject)}`,
+          'MIME-Version: 1.0',
           isHtml
             ? 'Content-Type: text/html; charset="UTF-8"'
-            : 'Content-Type: text/plain; charset="UTF-8"'
-        );
-        headers.push('Content-Transfer-Encoding: 8bit');
+            : 'Content-Type: text/plain; charset="UTF-8"',
+          'Content-Transfer-Encoding: 8bit',
+        ];
 
         const normalizedBody = body.replace(/\r?\n/g, '\r\n');
         return `${headers.join('\r\n')}\r\n\r\n${normalizedBody}`;
@@ -1122,6 +1180,10 @@
         tokenStatusBar.classList.add('ok');
         tokenStatusText.textContent = `Access token active (expires ~${expiryTime}).`;
 
+        // Populate generated access token viewer
+        generatedAccessTokenInput.value = cachedAccessToken;
+        tokenPreviewWrap.classList.remove('hidden');
+
         return cachedAccessToken;
       }
 
@@ -1137,9 +1199,9 @@
         );
 
         try {
-          await fetchAccessToken();
+          const token = await fetchAccessToken();
           setLog(
-            `[${timestamp}] Access token acquired and cached in memory.\nEndpoint: ${TOKEN_ENDPOINT}`,
+            `[${timestamp}] Access token acquired and cached in memory.\nEndpoint: ${TOKEN_ENDPOINT}\n\nAccess Token:\n${token}`,
             'success',
             200,
             { title: 'Token Ready', subtitle: 'OAuth access token cached for this session.' },
@@ -1149,6 +1211,8 @@
         } catch (err) {
           tokenStatusBar.classList.remove('ok');
           tokenStatusText.textContent = 'Token refresh failed.';
+          tokenPreviewWrap.classList.add('hidden');
+          generatedAccessTokenInput.value = '';
           setLog(
             `[${timestamp}] Failed to refresh OAuth access token.\nEndpoint: ${TOKEN_ENDPOINT}\n\n` +
             `Error: ${err.message}\n\n${err.raw || ''}`,
@@ -1167,10 +1231,7 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const from = fromEmailInput.value.trim();
         const to = parseEmails(toEmailInput.value);
-        const cc = parseEmails(ccEmailInput.value);
-        const bcc = parseEmails(bccEmailInput.value);
         const subject = subjectInput.value.trim();
         const body = bodyContentInput.value;
 
@@ -1226,10 +1287,7 @@
           );
 
           const rawMime = buildRawMimeMessage({
-            from,
             to,
-            cc,
-            bcc,
             subject,
             body,
             isHtml: bodyMode === 'html',
