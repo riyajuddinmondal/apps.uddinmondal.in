@@ -6414,15 +6414,24 @@ function doPost(e) {
       const systemDarkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
       const applyTheme = (mode = state.store.themeMode) => {
-        const resolvedMode = ['light', 'dark', 'system'].includes(mode) ? mode : 'system';
-        const prefersDark = systemDarkMedia ? systemDarkMedia.matches : false;
-        const shouldBeDark = resolvedMode === 'dark' || (resolvedMode === 'system' && prefersDark);
+      const resolvedMode = ['light', 'dark', 'system'].includes(mode) ? mode : 'system';
+      const prefersDark = systemDarkMedia ? systemDarkMedia.matches : false;
+      const shouldBeDark = resolvedMode === 'dark' || (resolvedMode === 'system' && prefersDark);
 
-        document.documentElement.classList.toggle('dark', shouldBeDark);
-        renderThemeUI(shouldBeDark);
+      document.documentElement.classList.toggle('dark', shouldBeDark);
 
-        if (state.activeView === 'home' && state.categoryChart) {
-          renderHome();
+      // Sync the status bar / notch color with the active app theme
+      const barColor = shouldBeDark ? '#0f172a' : '#ffffff';
+      const themeMeta = document.getElementById('themeColorMeta');
+      if (themeMeta) themeMeta.setAttribute('content', barColor);
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        m.setAttribute('content', barColor);
+      });
+
+      renderThemeUI(shouldBeDark);
+
+      if (state.activeView === 'home' && state.categoryChart) {
+        renderHome();
         }
       };
 
