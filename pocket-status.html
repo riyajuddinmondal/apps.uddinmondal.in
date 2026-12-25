@@ -6466,12 +6466,16 @@ function doPost(e) {
         document.getElementById('pinLockOverlay').classList.add('hidden');
       };
 
+      let isWebAuthnPromptOpen = false;
+      let pendingResumeUnlock = false;
+
       const registerDeviceLock = async () => {
         const supported = await isDeviceLockSupported();
         if (!supported) {
           showToast('Device screen lock is not supported in this browser (requires HTTPS)', 'error');
           return false;
         }
+        isWebAuthnPromptOpen = true;
         try {
           const credential = await navigator.credentials.create({
             publicKey: {
@@ -6505,6 +6509,8 @@ function doPost(e) {
           }
         } catch (err) {
           showToast('Setup cancelled or failed', 'error');
+        } finally {
+          setTimeout(() => { isWebAuthnPromptOpen = false; }, 500);
         }
         return false;
       };
@@ -6512,8 +6518,9 @@ function doPost(e) {
       const verifyDeviceLock = async (mode = 'unlock') => {
         const savedId = state.store.security.credentialId;
         const errEl = document.getElementById('pinErrorMsg');
-        if (!savedId) return false;
+        if (!savedId || isWebAuthnPromptOpen) return false;
 
+        isWebAuthnPromptOpen = true;
         try {
           const rawId = Uint8Array.from(atob(savedId), (c) => c.charCodeAt(0));
           const assertion = await navigator.credentials.get({
@@ -6525,6 +6532,7 @@ function doPost(e) {
             },
           });
           if (assertion) {
+            pendingResumeUnlock = false;
             if (mode === 'disable') {
               state.store.security.enabled = false;
               state.store.security.credentialId = '';
@@ -6544,6 +6552,8 @@ function doPost(e) {
           }
         } catch (err) {
           if (errEl) errEl.textContent = 'Verification cancelled or failed. Tap below to retry.';
+        } finally {
+          setTimeout(() => { isWebAuthnPromptOpen = false; }, 500);
         }
         return false;
       };
@@ -10261,6 +10271,45 @@ function doPost(e) {
         if (state.store.security.enabled && state.store.security.credentialId) {
           openPinOverlay('unlock');
         }
+
+        // Require unlock every time the app is minimized/backgrounded and reopened
+        document.addEventListener('visibilitychange', () => {
+          const lockActive = Boolean(
+            state.store.security.enabled && state.store.security.credentialId
+          );
+          if (!lockActive || isWebAuthnPromptOpen) return;
+
+          if (document.visibilityState === 'hidden') {
+            pendingResumeUnlock = true;
+            // Mask the screen immediately so balances are hidden in the app switcher
+            const overlay = document.getElementById('pinLockOverlay');
+            if (overlay && overlay.classList.contains('hidden')) {
+              const titleEl = document.getElementById('pinOverlayTitle');
+              const subEl = document.getElementById('pinOverlaySub');
+              const cancelBtn = document.getElementById('pinCancelBtn');
+              if (titleEl) titleEl.textContent = 'Pocket Status Locked';
+              if (subEl) subEl.textContent = 'Verify with your device screen lock';
+              if (cancelBtn) cancelBtn.classList.add('hidden');
+              state.pinFlow.active = true;
+              state.pinFlow.mode = 'unlock';
+              overlay.classList.remove('hidden');
+            }
+          } else if (document.visibilityState === 'visible' && pendingResumeUnlock) {
+            pendingResumeUnlock = false;
+            openPinOverlay('unlock');
+          }
+        });
+
+        window.addEventListener('pageshow', (e) => {
+          if (
+            e.persisted &&
+            state.store.security.enabled &&
+            state.store.security.credentialId &&
+            !isWebAuthnPromptOpen
+          ) {
+            openPinOverlay('unlock');
+          }
+        });
       };
 
       window.addEventListener('DOMContentLoaded', init);
