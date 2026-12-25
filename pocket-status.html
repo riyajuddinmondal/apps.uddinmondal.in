@@ -9118,13 +9118,6 @@ function doPost(e) {
           showToast(e.target.checked ? 'Local auto-sync after changes enabled' : 'Local auto-sync after changes paused', 'info');
           if (e.target.checked) scheduleAutoLocalSync();
         });
-        document.getElementById('copyAppsScriptBtn').addEventListener('click', () => {
-          if (copyTextSafe(APPS_SCRIPT_CODE)) {
-            showToast('Apps Script code copied to clipboard', 'success');
-          } else {
-            showToast('Could not copy script', 'error');
-          }
-        });
 
         // Vault Passphrase Modal
         document.getElementById('vaultPassCloseBtn').addEventListener('click', () => {
