@@ -1827,14 +1827,11 @@
 
         <div id="pinOffControls">
           <button id="enablePinBtn" type="button" class="w-full h-[40px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition active:scale-95">
-            Set 4-Digit PIN Lock
+            Enable Device Screen Lock
           </button>
         </div>
 
-        <div id="pinOnControls" class="hidden grid grid-cols-3 gap-2">
-          <button id="changePinBtn" type="button" class="h-[40px] px-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-bold text-[11px] transition active:scale-95">
-            Change PIN
-          </button>
+        <div id="pinOnControls" class="hidden grid grid-cols-2 gap-2">
           <button id="lockNowBtn" type="button" class="h-[40px] px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-[11px] transition active:scale-95">
             Lock Now
           </button>
@@ -2800,41 +2797,20 @@
 
       <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-600/20 mb-4">
         <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <rect x="5" y="11" width="14" height="10" rx="2" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0v4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
         </svg>
       </div>
 
       <h2 id="pinOverlayTitle" class="text-xl font-extrabold text-slate-900 text-center">Pocket Status Locked</h2>
-      <p id="pinOverlaySub" class="text-sm text-slate-500 text-center mt-1">Enter your 4-digit PIN to unlock</p>
+      <p id="pinOverlaySub" class="text-sm text-slate-500 text-center mt-1">Verify with your device screen lock</p>
+      <p id="pinErrorMsg" class="text-xs font-bold text-rose-600 min-h-[20px] my-4 text-center"></p>
 
-      <div id="pinDotsContainer" class="flex items-center justify-center gap-5 my-7 px-6 py-4 rounded-2xl bg-white border border-slate-200 shadow-sm w-full max-w-[320px]">
-        <span class="pin-dot w-5 h-5 rounded-full border-2 border-slate-300 transition-all duration-150"></span>
-        <span class="pin-dot w-5 h-5 rounded-full border-2 border-slate-300 transition-all duration-150"></span>
-        <span class="pin-dot w-5 h-5 rounded-full border-2 border-slate-300 transition-all duration-150"></span>
-        <span class="pin-dot w-5 h-5 rounded-full border-2 border-slate-300 transition-all duration-150"></span>
-      </div>
-
-      <p id="pinErrorMsg" class="text-xs font-bold text-rose-600 min-h-[20px] mb-3 text-center"></p>
-
-      <div class="grid grid-cols-3 gap-3.5 w-full max-w-[320px]">
-        <button type="button" data-pin-digit="1" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">1</button>
-        <button type="button" data-pin-digit="2" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">2</button>
-        <button type="button" data-pin-digit="3" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">3</button>
-        <button type="button" data-pin-digit="4" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">4</button>
-        <button type="button" data-pin-digit="5" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">5</button>
-        <button type="button" data-pin-digit="6" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">6</button>
-        <button type="button" data-pin-digit="7" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">7</button>
-        <button type="button" data-pin-digit="8" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">8</button>
-        <button type="button" data-pin-digit="9" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">9</button>
-        <button id="pinClearBtn" type="button" class="h-16 rounded-2xl bg-slate-100 border border-slate-200 hover:bg-slate-200 text-sm font-bold text-slate-600 transition active:scale-95">Clear</button>
-        <button type="button" data-pin-digit="0" class="pin-key h-16 rounded-2xl bg-white border border-slate-200 hover:bg-slate-100 text-2xl font-extrabold text-slate-900 shadow-sm transition active:scale-95">0</button>
-        <button id="pinBackspaceBtn" type="button" aria-label="Backspace" class="h-16 rounded-2xl bg-slate-100 border border-slate-200 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414A2 2 0 0110.828 5H19a2 2 0 012 2v10a2 2 0 01-2 2h-8.172a2 2 0 01-1.414-.586L3 12z" />
-          </svg>
-        </button>
-      </div>
+      <button id="biometricUnlockBtn" type="button" class="w-full max-w-[280px] h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2.5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+        </svg>
+        <span>Unlock with Device Lock</span>
+      </button>
     </div>
   </div>
 
@@ -3424,8 +3400,8 @@ function doPost(e) {
           themeMode: 'system',
           security: {
             enabled: false,
-            pin: '',
-            currentAssetPin: '',
+            credentialId: '',
+            currentAssetLockEnabled: false,
           },
           syncConfig: {
             clientId: '',
@@ -3742,8 +3718,8 @@ function doPost(e) {
         themeMode: 'system',
         security: {
           enabled: false,
-          pin: '',
-          currentAssetPin: '',
+          credentialId: '',
+          currentAssetLockEnabled: false,
         },
         syncConfig: {
           clientOrUrl: '',
@@ -3879,8 +3855,7 @@ function doPost(e) {
 
         const rawSync = rawObj.syncConfig && typeof rawObj.syncConfig === 'object' ? rawObj.syncConfig : {};
         const rawSec = rawObj.security && typeof rawObj.security === 'object' ? rawObj.security : {};
-        const validPin = /^\d{4}$/.test(String(rawSec.pin || '')) ? String(rawSec.pin) : '';
-        const validCaPin = /^\d{4}$/.test(String(rawSec.currentAssetPin || '')) ? String(rawSec.currentAssetPin) : '';
+        const credId = typeof rawSec.credentialId === 'string' ? rawSec.credentialId : '';
         const themeMode = ['light', 'dark', 'system'].includes(rawObj.themeMode) ? rawObj.themeMode : 'system';
 
         const emis = Array.isArray(rawObj.emis)
@@ -4007,9 +3982,9 @@ function doPost(e) {
             : true,
           themeMode,
           security: {
-            enabled: Boolean(rawSec.enabled) && validPin.length === 4,
-            pin: validPin,
-            currentAssetPin: validCaPin,
+            enabled: Boolean(rawSec.enabled) && Boolean(credId),
+            credentialId: credId,
+            currentAssetLockEnabled: Boolean(rawSec.currentAssetLockEnabled) && Boolean(credId),
           },
           syncConfig: {
             clientId: String(rawSync.clientId || ''),
@@ -6455,256 +6430,146 @@ function doPost(e) {
         });
       };
 
-      const renderSecurityUI = () => {
-        const isLocked = Boolean(state.store.security.enabled && /^\d{4}$/.test(state.store.security.pin));
-        const badge = document.getElementById('pinStatusBadge');
-        const offCtrl = document.getElementById('pinOffControls');
-        const onCtrl = document.getElementById('pinOnControls');
-        const desc = document.getElementById('pinLockDesc');
-
-        if (isLocked) {
-          badge.textContent = 'Enabled';
-          badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          if (desc) desc.textContent = 'PIN is required every time Pocket Status opens';
-          offCtrl.classList.add('hidden');
-          onCtrl.classList.remove('hidden');
-        } else {
-          badge.textContent = 'Off';
-          badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
-          if (desc) desc.textContent = 'Require a 4-digit PIN each time you open the app';
-          offCtrl.classList.remove('hidden');
-          onCtrl.classList.add('hidden');
+      const isDeviceLockSupported = async () => {
+        try {
+          return Boolean(
+            window.PublicKeyCredential &&
+            (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())
+          );
+        } catch (e) {
+          return false;
         }
       };
 
-      const renderPinDots = () => {
-        const dots = document.querySelectorAll('#pinDotsContainer .pin-dot');
-        const len = state.pinFlow.buffer.length;
-        dots.forEach((dot, idx) => {
-          if (idx < len) {
-            dot.className = 'pin-dot w-5 h-5 rounded-full border-2 border-emerald-500 bg-emerald-500 scale-110 transition-all duration-150';
-          } else {
-            dot.className = 'pin-dot w-5 h-5 rounded-full border-2 border-slate-300 transition-all duration-150';
-          }
-        });
-      };
+      const renderSecurityUI = () => {
+        const isLocked = Boolean(
+          state.store.security.enabled && state.store.security.credentialId
+        );
+        const badge = document.getElementById('pinStatusBadge');
+        const offCtrl = document.getElementById('pinOffControls');
+        const onCtrl = document.getElementById('pinOnControls');
 
-      const triggerPinError = (message) => {
-        const errEl = document.getElementById('pinErrorMsg');
-        const dotsWrap = document.getElementById('pinDotsContainer');
-        errEl.textContent = message;
-        dotsWrap.classList.remove('animate-pin-shake');
-        void dotsWrap.offsetWidth;
-        dotsWrap.classList.add('animate-pin-shake');
-        state.pinFlow.buffer = '';
-        setTimeout(() => {
-          renderPinDots();
-        }, 220);
-      };
-
-      const openPinOverlay = (mode) => {
-        state.pinFlow.active = true;
-        state.pinFlow.mode = mode;
-        state.pinFlow.buffer = '';
-        if (mode !== 'setup-2' && mode !== 'setup-ca-2') state.pinFlow.tempPin = '';
-
-        const overlay = document.getElementById('pinLockOverlay');
-        const titleEl = document.getElementById('pinOverlayTitle');
-        const subEl = document.getElementById('pinOverlaySub');
-        const cancelBtn = document.getElementById('pinCancelBtn');
-        document.getElementById('pinErrorMsg').textContent = '';
-
-        const copyMap = {
-          unlock: {
-            title: 'Pocket Status Locked',
-            sub: 'Enter your 4-digit PIN to unlock',
-            cancellable: false,
-          },
-          'setup-1': {
-            title: 'Create 4-Digit PIN',
-            sub: 'Choose a 4-digit code to lock Pocket Status',
-            cancellable: true,
-          },
-          'setup-2': {
-            title: 'Confirm 4-Digit PIN',
-            sub: 'Re-enter your 4-digit PIN to confirm',
-            cancellable: true,
-          },
-          'verify-change': {
-            title: 'Verify Current PIN',
-            sub: 'Enter your current PIN to set a new one',
-            cancellable: true,
-          },
-          'verify-disable': {
-            title: 'Disable App Lock',
-            sub: 'Enter your current PIN to turn off lock',
-            cancellable: true,
-          },
-          'verify-current-asset': {
-            title: 'Current Asset',
-            sub: 'Enter Current Asset 4-digit PIN to open',
-            cancellable: true,
-          },
-          'verify-ca-change': {
-            title: 'Verify Current Asset PIN',
-            sub: 'Enter your current Current Asset PIN',
-            cancellable: true,
-          },
-          'setup-ca-1': {
-            title: 'Set Current Asset PIN',
-            sub: 'Choose a 4-digit PIN for Current Asset',
-            cancellable: true,
-          },
-          'setup-ca-2': {
-            title: 'Confirm Current Asset PIN',
-            sub: 'Re-enter your 4-digit PIN to confirm',
-            cancellable: true,
-          },
-        };
-
-        const cfg = copyMap[mode] || copyMap.unlock;
-        titleEl.textContent = cfg.title;
-        subEl.textContent = cfg.sub;
-        cancelBtn.classList.toggle('hidden', !cfg.cancellable);
-
-        renderPinDots();
-        overlay.classList.remove('hidden');
+        if (badge) {
+          badge.textContent = isLocked ? 'Enabled' : 'Off';
+          badge.className = isLocked
+            ? 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : 'shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
+        }
+        if (offCtrl) offCtrl.classList.toggle('hidden', isLocked);
+        if (onCtrl) onCtrl.classList.toggle('hidden', !isLocked);
       };
 
       const closePinOverlay = () => {
         state.pinFlow.active = false;
-        state.pinFlow.buffer = '';
-        state.pinFlow.tempPin = '';
-        state.pinFlow.afterSetupOpenCurrentAssets = false;
-        document.getElementById('pinErrorMsg').textContent = '';
+        const errEl = document.getElementById('pinErrorMsg');
+        if (errEl) errEl.textContent = '';
         document.getElementById('pinLockOverlay').classList.add('hidden');
       };
 
-      const handlePinComplete = () => {
-        const code = state.pinFlow.buffer;
-        const mode = state.pinFlow.mode;
-
-        if (mode === 'unlock') {
-          if (code === state.store.security.pin) {
-            closePinOverlay();
-          } else {
-            triggerPinError('Incorrect PIN. Try again.');
-          }
-          return;
+      const registerDeviceLock = async () => {
+        const supported = await isDeviceLockSupported();
+        if (!supported) {
+          showToast('Device screen lock is not supported in this browser (requires HTTPS)', 'error');
+          return false;
         }
-
-        if (mode === 'setup-1') {
-          state.pinFlow.tempPin = code;
-          openPinOverlay('setup-2');
-          return;
-        }
-
-        if (mode === 'setup-2') {
-          if (code === state.pinFlow.tempPin) {
-            const shouldOpenCa = Boolean(state.pinFlow.afterSetupOpenCurrentAssets);
+        try {
+          const credential = await navigator.credentials.create({
+            publicKey: {
+              challenge: crypto.getRandomValues(new Uint8Array(32)),
+              rp: { name: 'Pocket Status' },
+              user: {
+                id: crypto.getRandomValues(new Uint8Array(16)),
+                name: 'pocket-status-user',
+                displayName: 'Pocket Status User',
+              },
+              pubKeyCredParams: [
+                { alg: -7, type: 'public-key' },
+                { alg: -257, type: 'public-key' },
+              ],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform',
+                userVerification: 'required',
+              },
+              timeout: 60000,
+            },
+          });
+          if (credential) {
+            state.store.security.credentialId = btoa(
+              String.fromCharCode(...new Uint8Array(credential.rawId))
+            );
             state.store.security.enabled = true;
-            state.store.security.pin = code;
             saveStore(false);
-            closePinOverlay();
             renderSecurityUI();
-            showToast('4-digit PIN lock enabled', 'success');
-            if (shouldOpenCa) switchView('current-assets');
-          } else {
-            triggerPinError('PINs did not match. Try again.');
-            setTimeout(() => {
-              if (state.pinFlow.active) openPinOverlay('setup-1');
-            }, 650);
+            showToast('Device screen lock enabled', 'success');
+            return true;
           }
-          return;
+        } catch (err) {
+          showToast('Setup cancelled or failed', 'error');
         }
-
-        if (mode === 'verify-change') {
-          if (code === state.store.security.pin) {
-            openPinOverlay('setup-1');
-          } else {
-            triggerPinError('Incorrect current PIN.');
-          }
-          return;
-        }
-
-        if (mode === 'verify-disable') {
-          if (code === state.store.security.pin) {
-            state.store.security.enabled = false;
-            state.store.security.pin = '';
-            saveStore(false);
-            closePinOverlay();
-            renderSecurityUI();
-            showToast('App lock turned off', 'info');
-          } else {
-            triggerPinError('Incorrect PIN.');
-          }
-          return;
-        }
-
-        if (mode === 'verify-current-asset') {
-          if (code === state.store.security.currentAssetPin) {
-            closePinOverlay();
-            switchView('current-assets');
-          } else {
-            triggerPinError('Incorrect PIN. Try again.');
-          }
-          return;
-        }
-
-        if (mode === 'verify-ca-change') {
-          if (code === state.store.security.currentAssetPin) {
-            openPinOverlay('setup-ca-1');
-          } else {
-            triggerPinError('Incorrect Current Asset PIN.');
-          }
-          return;
-        }
-
-        if (mode === 'setup-ca-1') {
-          state.pinFlow.tempPin = code;
-          openPinOverlay('setup-ca-2');
-          return;
-        }
-
-        if (mode === 'setup-ca-2') {
-          if (code === state.pinFlow.tempPin) {
-            const shouldOpenCa = Boolean(state.pinFlow.afterSetupOpenCurrentAssets);
-            state.store.security.currentAssetPin = code;
-            saveStore(false);
-            closePinOverlay();
-            renderSettingsPage();
-            showToast('Current Asset PIN saved', 'success');
-            if (shouldOpenCa) switchView('current-assets');
-          } else {
-            triggerPinError('PINs did not match. Try again.');
-            setTimeout(() => {
-              if (state.pinFlow.active) openPinOverlay('setup-ca-1');
-            }, 650);
-          }
-        }
+        return false;
       };
 
-      const handlePinDigit = (digit) => {
-        if (!state.pinFlow.active || state.pinFlow.buffer.length >= 4) return;
-        document.getElementById('pinErrorMsg').textContent = '';
-        state.pinFlow.buffer += String(digit);
-        renderPinDots();
-        if (state.pinFlow.buffer.length === 4) {
-          setTimeout(handlePinComplete, 120);
+      const verifyDeviceLock = async (mode = 'unlock') => {
+        const savedId = state.store.security.credentialId;
+        const errEl = document.getElementById('pinErrorMsg');
+        if (!savedId) return false;
+
+        try {
+          const rawId = Uint8Array.from(atob(savedId), (c) => c.charCodeAt(0));
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge: crypto.getRandomValues(new Uint8Array(32)),
+              allowCredentials: [{ id: rawId, type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 60000,
+            },
+          });
+          if (assertion) {
+            if (mode === 'disable') {
+              state.store.security.enabled = false;
+              state.store.security.credentialId = '';
+              state.store.security.currentAssetLockEnabled = false;
+              saveStore(false);
+              closePinOverlay();
+              renderSecurityUI();
+              renderSettingsPage();
+              showToast('Device screen lock turned off', 'info');
+            } else if (mode === 'current-asset') {
+              closePinOverlay();
+              switchView('current-assets');
+            } else {
+              closePinOverlay();
+            }
+            return true;
+          }
+        } catch (err) {
+          if (errEl) errEl.textContent = 'Verification cancelled or failed. Tap below to retry.';
         }
+        return false;
       };
 
-      const handlePinBackspace = () => {
-        if (!state.pinFlow.active || state.pinFlow.buffer.length === 0) return;
-        state.pinFlow.buffer = state.pinFlow.buffer.slice(0, -1);
-        renderPinDots();
-      };
+      const openPinOverlay = (mode = 'unlock') => {
+        state.pinFlow.active = true;
+        state.pinFlow.mode = mode;
 
-      const handlePinClear = () => {
-        if (!state.pinFlow.active) return;
-        state.pinFlow.buffer = '';
-        document.getElementById('pinErrorMsg').textContent = '';
-        renderPinDots();
+        const titleEl = document.getElementById('pinOverlayTitle');
+        const subEl = document.getElementById('pinOverlaySub');
+        const cancelBtn = document.getElementById('pinCancelBtn');
+        const errEl = document.getElementById('pinErrorMsg');
+        if (errEl) errEl.textContent = '';
+
+        const copyMap = {
+          unlock: { title: 'Pocket Status Locked', sub: 'Verify with your device screen lock', cancellable: false },
+          disable: { title: 'Disable App Lock', sub: 'Verify with your device screen lock to turn it off', cancellable: true },
+          'current-asset': { title: 'Current Asset', sub: 'Verify with your device screen lock to open', cancellable: true },
+        };
+        const cfg = copyMap[mode] || copyMap.unlock;
+        if (titleEl) titleEl.textContent = cfg.title;
+        if (subEl) subEl.textContent = cfg.sub;
+        if (cancelBtn) cancelBtn.classList.toggle('hidden', !cfg.cancellable);
+
+        document.getElementById('pinLockOverlay').classList.remove('hidden');
+        setTimeout(() => verifyDeviceLock(mode), 150);
       };
 
       let localFileHandle = null;
@@ -6834,10 +6699,12 @@ function doPost(e) {
       };
 
       const renderSettingsPage = () => {
-        const hasCaPin = /^\d{4}$/.test(String(state.store.security.currentAssetPin || ''));
+        const hasCaLock = Boolean(
+          state.store.security.currentAssetLockEnabled && state.store.security.credentialId
+        );
         const caPinLabel = document.getElementById('changeCaPinLabel');
         if (caPinLabel) {
-          caPinLabel.textContent = hasCaPin ? 'Change PIN' : 'Set PIN';
+          caPinLabel.textContent = hasCaLock ? 'Lock On' : 'Lock Off';
         }
         renderThemeUI();
         renderSecurityUI();
@@ -6845,22 +6712,27 @@ function doPost(e) {
       };
 
       const requestOpenCurrentAssets = () => {
-        if (/^\d{4}$/.test(String(state.store.security.currentAssetPin || ''))) {
-          openPinOverlay('verify-current-asset');
+        if (state.store.security.currentAssetLockEnabled && state.store.security.credentialId) {
+          openPinOverlay('current-asset');
         } else {
-          state.pinFlow.afterSetupOpenCurrentAssets = true;
-          openPinOverlay('setup-ca-1');
-          showToast('Set a 4-digit PIN for Current Asset', 'info');
+          switchView('current-assets');
         }
       };
 
-      const requestChangeCurrentAssetPin = () => {
-        state.pinFlow.afterSetupOpenCurrentAssets = false;
-        if (/^\d{4}$/.test(String(state.store.security.currentAssetPin || ''))) {
-          openPinOverlay('verify-ca-change');
-        } else {
-          openPinOverlay('setup-ca-1');
+      const requestChangeCurrentAssetPin = async () => {
+        if (!state.store.security.credentialId) {
+          const ok = await registerDeviceLock();
+          if (!ok) return;
         }
+        state.store.security.currentAssetLockEnabled = !state.store.security.currentAssetLockEnabled;
+        saveStore(false);
+        renderSettingsPage();
+        showToast(
+          state.store.security.currentAssetLockEnabled
+            ? 'Current Asset lock enabled'
+            : 'Current Asset lock disabled',
+          'info'
+        );
       };
 
       const renderCurrentAssetsPage = () => {
@@ -8227,12 +8099,11 @@ function doPost(e) {
           });
         });
 
-        // Settings: 4-Digit PIN Lock Controls
-        document.getElementById('enablePinBtn').addEventListener('click', () => openPinOverlay('setup-1'));
-        document.getElementById('changePinBtn').addEventListener('click', () => openPinOverlay('verify-change'));
-        document.getElementById('disablePinBtn').addEventListener('click', () => openPinOverlay('verify-disable'));
+        // Settings: Device Screen Lock (WebAuthn) Controls
+        document.getElementById('enablePinBtn').addEventListener('click', () => registerDeviceLock());
+        document.getElementById('disablePinBtn').addEventListener('click', () => openPinOverlay('disable'));
         document.getElementById('lockNowBtn').addEventListener('click', () => {
-          if (state.store.security.enabled && /^\d{4}$/.test(state.store.security.pin)) {
+          if (state.store.security.enabled && state.store.security.credentialId) {
             openPinOverlay('unlock');
           }
         });
@@ -8313,12 +8184,10 @@ function doPost(e) {
           renderActiveView();
         });
 
-        document.querySelectorAll('[data-pin-digit]').forEach((btn) => {
-          btn.addEventListener('click', () => handlePinDigit(btn.dataset.pinDigit));
+        document.getElementById('biometricUnlockBtn')?.addEventListener('click', () => {
+          verifyDeviceLock(state.pinFlow.mode);
         });
-        document.getElementById('pinBackspaceBtn').addEventListener('click', handlePinBackspace);
-        document.getElementById('pinClearBtn').addEventListener('click', handlePinClear);
-        document.getElementById('pinCancelBtn').addEventListener('click', () => {
+        document.getElementById('pinCancelBtn')?.addEventListener('click', () => {
           if (state.pinFlow.mode !== 'unlock') closePinOverlay();
         });
 
@@ -10389,7 +10258,7 @@ function doPost(e) {
         switchView('home');
         restoreSavedLocalFileHandle().then(() => startHourlyAutoSyncScheduler());
 
-        if (state.store.security.enabled && /^\d{4}$/.test(state.store.security.pin)) {
+        if (state.store.security.enabled && state.store.security.credentialId) {
           openPinOverlay('unlock');
         }
       };
