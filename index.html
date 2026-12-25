@@ -174,7 +174,7 @@
       margin-bottom: 1.25rem;
     }
 
-    .apps-grid:last-child .app-card {
+    .apps-grid:last-of-type .app-card {
       margin-bottom: 0;
     }
 
@@ -274,10 +274,27 @@
 
     /* Footer */
     .footer {
-      margin-top: 2.25rem;
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.9rem;
       text-align: center;
       font-size: 0.8rem;
       color: var(--text-secondary);
+    }
+
+    .footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer a:hover {
+      color: var(--accent-blue);
     }
 
     @media (max-width: 600px) {
@@ -394,6 +411,12 @@
         </div>
       </a>
     </section>
+
+    <footer class="footer">
+      <a href="privacy.html">Privacy Policy</a>
+      <span>•</span>
+      <a href="terms.html">Terms of Service</a>
+    </footer>
   </main>
 
 </body>
